@@ -15,7 +15,14 @@ jobs:
 
       - name: Apply database migrations
         # Fresh CI database: create the schema via Flask-Migrate (no create_all).
-        run: docker compose exec -T backend flask db upgrade
+        run: |
+          for i in {1..12}; do
+            if docker compose exec -T backend flask db upgrade; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: Show running containers
         run: docker ps
